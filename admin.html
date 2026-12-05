@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin PintuLink.id - Kelola Link &amp; Brand</title>
+  <link rel="stylesheet" href="/public/styles.css">
+  <link rel="stylesheet" href="/public/admin.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap" style="display:none;">
+    <div style="text-align:center; margin-bottom:20px;">
+      <img src="/public/logo.svg" alt="PintuLink.id" style="height:56px;">
+      <h2 style="margin:10px 0 4px 0;">Login Admin PintuLink.id</h2>
+      <p style="margin:0; font-size:0.85rem; color:#666;">Kelola keyword pencarian &amp; link brand yang ditanam</p>
+    </div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input class="soft-input" type="text" id="loginUser" value="admin" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input class="soft-input" type="password" id="loginPass" placeholder="Default: admin123" required>
+      </div>
+      <div id="loginError" style="color:#c62828; font-size:0.84rem; margin-bottom:10px; display:none;"></div>
+      <button type="submit" class="soft-btn primary" style="width:100%; justify-content:center; padding:12px;">Masuk ke Panel Admin</button>
+    </form>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="/" style="font-size:0.85rem; color:#5989f5; text-decoration:none;">&larr; Kembali ke Halaman Pencarian</a>
+    </div>
+  </div>
+
+  <div id="appView" class="admin-shell" style="display:none;">
+    <div class="admin-topbar">
+      <div class="admin-brand">
+        <a href="/"><img src="/public/logo.svg" alt="PintuLink.id" style="height:40px;"></a>
+        <div>
+          <h1>PintuLink.id Server Panel &mdash; Manajemen Link Tertanam</h1>
+          <span>Atur keyword pencarian, link brand yang ditanam, &amp; ganti link kapan saja</span>
+        </div>
+      </div>
+      <div class="admin-actions">
+        <a href="/" target="_blank" class="soft-btn blue">Lihat Website</a>
+        <button id="logoutBtn" class="soft-btn">Keluar</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-box">
+        <div class="stat-label">Total Brand / Keyword</div>
+        <div class="stat-value" id="statBrands">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Link Tertanam</div>
+        <div class="stat-value" id="statLinks">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Klik Link</div>
+        <div class="stat-value" id="statClicks">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Riwayat Pencarian</div>
+        <div class="stat-value" id="statSearches">0</div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="tab-brands">Link Brand yang Ditanam</button>
+      <button class="tab-btn" data-tab="tab-bulk">Ganti Link Massal</button>
+      <button class="tab-btn" data-tab="tab-logs">Log Pencarian</button>
+      <button class="tab-btn" data-tab="tab-settings">Pengaturan Server &amp; Akun</button>
+    </div>
+
+    <!-- TAB 1: Brands & Embedded Links -->
+    <div id="tab-brands" class="tab-pane">
+      <div class="panel-card">
+        <h2>+ Tambah Brand &amp; Keyword Pencarian Baru</h2>
+        <form id="addBrandForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Nama Brand</label>
+              <input class="soft-input" type="text" id="newBrandName" placeholder="Contoh: ContohBrand" required>
+            </div>
+            <div class="field">
+              <label>Keyword Pencarian (pisahkan koma jika lebih dari 1)</label>
+              <input class="soft-input" type="text" id="newBrandKeywords" placeholder="contoh: contohbrand, branddemo" required>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select class="soft-select" id="newBrandActive">
+                <option value="true">Aktif (Muncul di Pencarian)</option>
+                <option value="false">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="soft-btn primary">Simpan Keyword Brand</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <h2 style="margin:0;">Daftar Brand &amp; Link yang Ditanam</h2>
+          <input class="soft-input" id="filterBrandsInput" type="text" placeholder="Filter nama brand atau keyword..." style="max-width:280px;">
+        </div>
+        <div id="brandsContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Bulk Replace Link -->
+    <div id="tab-bulk" class="tab-pane" style="display:none;">
+      <div class="panel-card">
+        <h2>Ganti Link yang Ditanam Secara Massal (Quick Replace)</h2>
+        <p style="font-size:0.88rem; color:#555; margin-top:0;">
+          Gunakan menu ini jika domain/link lama berubah dan ingin langsung mengganti seluruh URL yang mengandung teks tertentu di database server.
+        </p>
+        <form id="bulkReplaceForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Teks / Domain Link Lama yang Dicari</label>
+              <input class="soft-input" type="text" id="bulkOldText" placeholder="Contoh: https://domainlama.com" required>
+            </div>
+            <div class="field">
+              <label>Ganti Menjadi Link / Domain Baru</label>
+              <input class="soft-input" type="text" id="bulkNewText" placeholder="Contoh: https://domainbaru.id" required>
+            </div>
+            <div class="field">
+              <label>Filter Brand (Opsional)</label>
+              <select class="soft-select" id="bulkBrandFilter">
+                <option value="">Semua Brand</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="soft-btn primary">Jalankan Ganti Link Massal</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: Search Logs -->
+    <div id="tab-logs" class="tab-pane" style="display:none;">
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="margin:0;">Riwayat Pencarian Pengunjung</h2>
+          <button id="clearLogsBtn" class="soft-btn sm danger">Hapus Log</button>
+        </div>
+        <table class="links-table">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Keyword Dicari</th>
+              <th>Status di Server</th>
+              <th>Aksi Cepat</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: Server Settings & Security -->
+    <div id="tab-settings" class="tab-pane" style="display:none;">
+      <div class="panel-card">
+        <h2>Pengaturan Website &amp; Server</h2>
+        <form id="settingsForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Judul Website</label>
+              <input class="soft-input" type="text" id="setSiteTitle" required>
+            </div>
+            <div class="field">
+              <label>Tampilkan Banner Peringatan Atas</label>
+              <select class="soft-select" id="setShowWarning">
+                <option value="true">Ya, Tampilkan</option>
+                <option value="false">Sembunyikan</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Teks Banner Peringatan</label>
+            <input class="soft-input" type="text" id="setWarningText">
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Mode Ketika Keyword Tidak Ada di Server</label>
+              <select class="soft-select" id="setNotFoundMode">
+                <option value="empty">Tampilkan pesan keyword tidak ditemukan</option>
+                <option value="fallback">Tampilkan link default/pinned jika tidak ketemu</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Keyword Fallback Default (jika mode fallback aktif)</label>
+              <input class="soft-input" type="text" id="setFallbackKeyword" placeholder="contoh: pintulink">
+            </div>
+          </div>
+          <button type="submit" class="soft-btn primary">Simpan Pengaturan</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
+        <h2>Ubah Akun Admin</h2>
+        <form id="accountForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Username Admin Baru</label>
+              <input class="soft-input" type="text" id="accUsername" required>
+            </div>
+            <div class="field">
+              <label>Password Baru</label>
+              <input class="soft-input" type="password" id="accPassword" placeholder="Isi untuk mengganti password" required>
+            </div>
+          </div>
+          <button type="submit" class="soft-btn blue">Perbarui Akun Admin</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Add/Edit Embedded Link -->
+  <div id="linkModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 id="linkModalTitle" style="margin-top:0;">Tanam Link Brand</h2>
+      <form id="linkForm">
+        <input type="hidden" id="linkId">
+        <input type="hidden" id="linkBrandId">
+        <div class="field">
+          <label>URL Tujuan (Link yang Ditanam)</label>
+          <input class="soft-input" type="url" id="linkUrl" placeholder="https://example.com/halaman-brand" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Domain Tampilan (opsional, otomatis dari URL)</label>
+            <input class="soft-input" type="text" id="linkDisplayDomain" placeholder="example.com">
+          </div>
+          <div class="field">
+            <label>Urutan Tampil (1, 2, 3...)</label>
+            <input class="soft-input" type="number" id="linkSortOrder" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Judul Link di Hasil Pencarian</label>
+          <input class="soft-input" type="text" id="linkTitle" placeholder="BRAND | Link Resmi Terbaru" required>
+        </div>
+        <div class="field">
+          <label>Deskripsi / Snippet</label>
+          <textarea class="soft-textarea" id="linkDescription" placeholder="Deskripsi singkat yang tampil di bawah judul..." required></textarea>
+        </div>
+        <div class="field">
+          <label>Status Link</label>
+          <select class="soft-select" id="linkActive">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" id="closeLinkModalBtn" class="soft-btn">Batal</button>
+          <button type="submit" class="soft-btn primary">Simpan Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Brand -->
+  <div id="brandModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">Edit Brand &amp; Keyword</h2>
+      <form id="editBrandForm">
+        <input type="hidden" id="editBrandId">
+        <div class="field">
+          <label>Nama Brand</label>
+          <input class="soft-input" type="text" id="editBrandName" required>
+        </div>
+        <div class="field">
+          <label>Keyword Pencarian (pisahkan dengan koma)</label>
+          <input class="soft-input" type="text" id="editBrandKeywords" required>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select class="soft-select" id="editBrandActive">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" id="closeBrandModalBtn" class="soft-btn">Batal</button>
+          <button type="submit" class="soft-btn primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/public/admin.js"></script>
+</body>
+</html>
